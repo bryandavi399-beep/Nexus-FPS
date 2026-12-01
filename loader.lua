@@ -1,4 +1,4 @@
--- Nexus FPS Booster v2.4 Mobile
+-- Nexus FPS Booster v2.5 Mobile
 local p=game:GetService("Players").LocalPlayer
 local l=game:GetService("Lighting")
 local pg=p:WaitForChild("PlayerGui")
@@ -53,7 +53,7 @@ toggle.BackgroundColor3=Color3.fromRGB(43,32,70)
 toggle.TextColor3=purple
 round(toggle)
 toggle.Activated:Connect(function() panel.Visible=not panel.Visible end)
-button("NEXUS 2.4 | MOBILE   -",function() panel.Visible=false end)
+button("NEXUS 2.5 | MOBILE   -",function() panel.Visible=false end)
 local status
 local busy=false
 local function optimize()
@@ -77,17 +77,13 @@ status=button("FPS Booster",optimize)
 local studio=game:GetService("RunService"):IsStudio()
 local rs=game:GetService("ReplicatedStorage")
 local speed,jump=16,50
-local info
 local function apply()
  local remote=rs:FindFirstChild("NexusMovement_v23")
  if remote and remote:IsA("RemoteEvent") then
   remote:FireServer(speed,jump)
-  if info then info.Text="Movement | Automatic" end
  elseif studio then
   local h=p.Character and p.Character:FindFirstChildOfClass("Humanoid")
   if h then h.WalkSpeed=speed h.UseJumpPower=true h.JumpPower=jump end
- else
-  if info then info.Text="Movement | Game not enabled" end
  end
 end
 local pending=false
@@ -162,16 +158,7 @@ local function slider(name,min,max,initial,callback)
 end
 local ss=slider("Speed",16,100,16,function(v) speed=v end)
 local js=slider("Jump",50,200,50,function(v) jump=v end)
-info=Instance.new("TextLabel",scroll)
-info.Size=UDim2.new(1,-6,0,26)
-info.BackgroundTransparency=1
-info.TextColor3=purple
-info.TextSize=12
-info.Text="Movement | Automatic"
 button("Reset movement",function()
  ss(16) js(50) queueApply()
 end)
-if not studio and not rs:FindFirstChild("NexusMovement_v23") then
- info.Text="Movement | Game not enabled"
-end
 task.spawn(optimize)
