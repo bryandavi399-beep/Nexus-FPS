@@ -1,8 +1,10 @@
--- Nexus v2.3: install as a Script in ServerScriptService of your own experience.
+-- Nexus v2.5: install as a Script in ServerScriptService of your own experience.
 local rs=game:GetService("ReplicatedStorage")
 local players=game:GetService("Players")
 local run=game:GetService("RunService")
-local allowedUserIds={} -- For group-owned games, add authorized numeric user IDs here.
+local allowedUserIds={
+ -- [123456789]=true, -- Replace with your friend's numeric Roblox UserId.
+} -- Experience owner is automatically authorized. For group-owned games, add your own ID too.
 local function authorized(p)
  return run:IsStudio() or (game.CreatorType==Enum.CreatorType.User and p.UserId==game.CreatorId) or allowedUserIds[p.UserId]==true
 end
