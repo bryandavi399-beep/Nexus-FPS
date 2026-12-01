@@ -1,4 +1,4 @@
--- Nexus FPS Booster v2.1 Mobile
+-- Nexus FPS Booster v2.2 Mobile
 local p=game:GetService("Players").LocalPlayer
 local l=game:GetService("Lighting")
 local pg=p:WaitForChild("PlayerGui")
@@ -53,7 +53,7 @@ toggle.BackgroundColor3=Color3.fromRGB(43,32,70)
 toggle.TextColor3=purple
 round(toggle)
 toggle.Activated:Connect(function() panel.Visible=not panel.Visible end)
-button("NEXUS 2.1 | MOBILE   -",function() panel.Visible=false end)
+button("NEXUS 2.2 | MOBILE   -",function() panel.Visible=false end)
 local status
 local busy=false
 local function optimize()
@@ -81,14 +81,61 @@ local function apply()
  local h=p.Character and p.Character:FindFirstChildOfClass("Humanoid")
  if h then h.WalkSpeed=speed h.UseJumpPower=true h.JumpPower=jump end
 end
-local sb,jb
-sb=button(studio and "Speed: 16 | +8" or "Speed | Studio only",function()
- if studio then speed=speed>=96 and 16 or speed+8 sb.Text="Speed: "..speed.." | +8" apply() end
-end)
-jb=button(studio and "Jump: 50 | +25" or "Jump | Studio only",function()
- if studio then jump=jump>=200 and 50 or jump+25 jb.Text="Jump: "..jump.." | +25" apply() end
-end)
+local input=game:GetService("UserInputService")
+local function slider(name,min,max,initial,callback)
+ local row=Instance.new("Frame",scroll)
+ row.Size=UDim2.new(1,-6,0,66)
+ row.BackgroundColor3=Color3.fromRGB(30,24,48)
+ round(row)
+ local label=Instance.new("TextLabel",row)
+ label.Size=UDim2.new(1,-20,0,28)
+ label.Position=UDim2.fromOffset(10,0)
+ label.BackgroundTransparency=1
+ label.TextColor3=purple
+ label.Font=Enum.Font.GothamBold
+ label.TextSize=14
+ local track=Instance.new("TextButton",row)
+ track.Text=""
+ track.AutoButtonColor=false
+ track.Size=UDim2.new(1,-24,0,26)
+ track.Position=UDim2.fromOffset(12,30)
+ track.BackgroundColor3=Color3.fromRGB(55,45,78)
+ round(track)
+ local fill=Instance.new("Frame",track)
+ fill.BackgroundColor3=purple
+ round(fill)
+ local function set(v)
+  label.Text=name..": "..v..(studio and "" or " | Studio only")
+  fill.Size=UDim2.fromScale((v-min)/(max-min),1)
+  callback(v)
+ end
+ local dragging=nil
+ local function move(x)
+  local a=math.clamp((x-track.AbsolutePosition.X)/math.max(1,track.AbsoluteSize.X),0,1)
+  set(math.floor(min+a*(max-min)+.5))
+ end
+ track.InputBegan:Connect(function(i)
+  if not studio then return end
+  if i.UserInputType==Enum.UserInputType.Touch or i.UserInputType==Enum.UserInputType.MouseButton1 then
+   dragging=i
+   scroll.ScrollingEnabled=false
+   move(i.Position.X)
+  end
+ end)
+ local change=input.InputChanged:Connect(function(i)
+  if dragging and (i==dragging or (dragging.UserInputType==Enum.UserInputType.MouseButton1 and i.UserInputType==Enum.UserInputType.MouseMovement)) then move(i.Position.X) end
+ end)
+ local finish=input.InputEnded:Connect(function(i)
+  if i==dragging then dragging=nil scroll.ScrollingEnabled=true end
+ end)
+ g.Destroying:Connect(function() change:Disconnect() finish:Disconnect() end)
+ set(initial)
+ return set
+end
+local ss=slider("Speed",16,100,16,function(v) speed=v end)
+local js=slider("Jump",50,200,50,function(v) jump=v end)
+button("Apply movement | Studio",apply)
 button("Reset movement",function()
- if studio then speed,jump=16,50 sb.Text="Speed: 16 | +8" jb.Text="Jump: 50 | +25" apply() end
+ if studio then ss(16) js(50) apply() end
 end)
 task.spawn(optimize)
