@@ -1,4 +1,4 @@
--- Nexus FPS Booster v2.2 Mobile
+-- Nexus FPS Booster v2.3 Mobile
 local p=game:GetService("Players").LocalPlayer
 local l=game:GetService("Lighting")
 local pg=p:WaitForChild("PlayerGui")
@@ -53,7 +53,7 @@ toggle.BackgroundColor3=Color3.fromRGB(43,32,70)
 toggle.TextColor3=purple
 round(toggle)
 toggle.Activated:Connect(function() panel.Visible=not panel.Visible end)
-button("NEXUS 2.2 | MOBILE   -",function() panel.Visible=false end)
+button("NEXUS 2.3 | MOBILE   -",function() panel.Visible=false end)
 local status
 local busy=false
 local function optimize()
@@ -75,11 +75,20 @@ local function optimize()
 end
 status=button("FPS Booster",optimize)
 local studio=game:GetService("RunService"):IsStudio()
+local rs=game:GetService("ReplicatedStorage")
 local speed,jump=16,50
+local info
 local function apply()
- if not studio then return end
- local h=p.Character and p.Character:FindFirstChildOfClass("Humanoid")
- if h then h.WalkSpeed=speed h.UseJumpPower=true h.JumpPower=jump end
+ local remote=rs:FindFirstChild("NexusMovement_v23")
+ if remote and remote:IsA("RemoteEvent") then
+  remote:FireServer(speed,jump)
+  if info then info.Text="Movement | Requested" end
+ elseif studio then
+  local h=p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+  if h then h.WalkSpeed=speed h.UseJumpPower=true h.JumpPower=jump end
+ else
+  if info then info.Text="Movement | Game not enabled" end
+ end
 end
 local input=game:GetService("UserInputService")
 local function slider(name,min,max,initial,callback)
@@ -103,10 +112,18 @@ local function slider(name,min,max,initial,callback)
  round(track)
  local fill=Instance.new("Frame",track)
  fill.BackgroundColor3=purple
+ fill.Active=false
  round(fill)
+ local thumb=Instance.new("Frame",track)
+ thumb.Size=UDim2.fromOffset(24,24)
+ thumb.AnchorPoint=Vector2.new(.5,.5)
+ thumb.BackgroundColor3=Color3.fromRGB(245,235,255)
+ thumb.Active=false
+ round(thumb,12)
  local function set(v)
-  label.Text=name..": "..v..(studio and "" or " | Studio only")
+  label.Text=name..": "..v
   fill.Size=UDim2.fromScale((v-min)/(max-min),1)
+  thumb.Position=UDim2.new((v-min)/(max-min),0,.5,0)
   callback(v)
  end
  local dragging=nil
@@ -115,7 +132,6 @@ local function slider(name,min,max,initial,callback)
   set(math.floor(min+a*(max-min)+.5))
  end
  track.InputBegan:Connect(function(i)
-  if not studio then return end
   if i.UserInputType==Enum.UserInputType.Touch or i.UserInputType==Enum.UserInputType.MouseButton1 then
    dragging=i
    scroll.ScrollingEnabled=false
@@ -126,7 +142,7 @@ local function slider(name,min,max,initial,callback)
   if dragging and (i==dragging or (dragging.UserInputType==Enum.UserInputType.MouseButton1 and i.UserInputType==Enum.UserInputType.MouseMovement)) then move(i.Position.X) end
  end)
  local finish=input.InputEnded:Connect(function(i)
-  if i==dragging then dragging=nil scroll.ScrollingEnabled=true end
+  if i==dragging or (dragging and dragging.UserInputType==Enum.UserInputType.MouseButton1 and i.UserInputType==Enum.UserInputType.MouseButton1) then dragging=nil scroll.ScrollingEnabled=true apply() end
  end)
  g.Destroying:Connect(function() change:Disconnect() finish:Disconnect() end)
  set(initial)
@@ -134,8 +150,11 @@ local function slider(name,min,max,initial,callback)
 end
 local ss=slider("Speed",16,100,16,function(v) speed=v end)
 local js=slider("Jump",50,200,50,function(v) jump=v end)
-button("Apply movement | Studio",apply)
+info=button("Movement | Apply",apply)
 button("Reset movement",function()
- if studio then ss(16) js(50) apply() end
+ ss(16) js(50) apply()
 end)
+if not studio and not rs:FindFirstChild("NexusMovement_v23") then
+ info.Text="Movement | Game not enabled"
+end
 task.spawn(optimize)
